@@ -1,0 +1,14 @@
+Highest rated genre: History
+Highest revenue genre: Adventure
+Top 10 movies by profit:
+                                        title       profit
+                                       Avatar 2550965087.0
+                                      Titanic 1645034188.0
+                               Jurassic World 1363528810.0
+                                    Furious 7 1316249360.0
+                                 The Avengers 1299557910.0
+                      Avengers: Age of Ultron 1125403694.0
+                                       Frozen 1124219009.0
+                                      Minions 1082730962.0
+The Lord of the Rings: The Return of the King 1024888979.0
+                                   Iron Man 3 1015439994.0

@@ -1,0 +1,9 @@
+raw_rows: 4803
+duplicate_ids: 0
+missing_release_date: 1
+zero_or_tiny_budget: 1069
+zero_or_tiny_revenue: 1449
+zero_vote_count: 62
+no_genre: 28
+multi_genre: 3875
+clean_rows: 4803
