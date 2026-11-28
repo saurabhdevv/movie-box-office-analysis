@@ -102,18 +102,18 @@ Full summary in [insights.md](insights.md).
 Edit the file names below to match the images in the `screenshots` folder.
 
 ### Excel check
-![Excel Action](screenshots/Excel_Action_Rating.PNG)
-![Excel Comedy](screenshots/excel_comedy_rating.PNG)
-![Excel Drama](screenshots/excel_drama_rating.PNG)
+![Excel Action](screenshots/excel_action_rating.png)
+![Excel Comedy](screenshots/excel_comedy_rating.png)
+![Excel Drama](screenshots/excel_drama_rating.png)
 
 ### SQL check
-![SQL verification](screenshots/SQL_verification_Proof.PNG)
+![SQL verification](screenshots/sql_verification_proof.png)
 
 ### Power BI dashboard
-![Dashboard](screenshots/dashboard_full.PNG)
-![Action](screenshots/powerbi_oracle_action.PNG)
-![Comedy](screenshots/powerbi_oracle_comedy.PNG)
-![Drama](screenshots/powerbi_oracle_drama.PNG)
+![Dashboard](screenshots/dashboard_full.png)
+![Action](screenshots/powerbi_oracle_action.png)
+![Comedy](screenshots/powerbi_oracle_comedy.png)
+![Drama](screenshots/powerbi_oracle_drama.png)
 
 ## Notes
 - A demo video is not included.
