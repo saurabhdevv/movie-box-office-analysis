@@ -1,20 +1,34 @@
 # Movie Ratings and Box-Office Analysis
 
 ## Problem Statement
-Which genres earn the most and are rated the highest, how have ratings and revenue changed over the years, and which movies were the most profitable?
+Which movie genres earn the most and are rated the highest, how have ratings and revenue changed over the years, and which movies were the most profitable?
 
 ## KPI Definitions
 | KPI | Definition |
 |---|---|
 | Total Movies | Count of movies |
-| Avg Rating | Average of vote_average (movies with vote_count > 0) |
-| Total Revenue | Sum of revenue (revenue >= 1000) |
-| Avg Revenue | Average of revenue per movie |
+| Avg Rating | Average of vote_average (movies with at least one vote) |
+| Total Revenue | Sum of revenue (valid revenue only) |
+| Avg Revenue | Average revenue per movie |
 | Profit | revenue - budget (only when both are valid) |
 | Avg Profit | Average of profit |
 
+## Tools
+Python (pandas, numpy, oracledb), Oracle Database XE 21c, SQL Developer, Power BI Desktop, GitHub
+
 ## Data Source
-TMDB 5000 Movie Dataset (Kaggle): `tmdb_5000_movies.csv`. Place it in this folder.
+TMDB 5000 Movie Dataset (Kaggle), file `tmdb_5000_movies.csv`. It is not included in this repository, so download it from Kaggle and place it in the project folder.
+
+## Project Files
+| File | Purpose |
+|---|---|
+| `clean.py` | Cleans the data, splits genres, creates the cleaned CSVs, data-quality counts and genre check |
+| `load.py` | Loads the cleaned CSVs into Oracle staging tables |
+| `movies.sql` | Creates the Oracle tables, views and queries |
+| `movies.pbix` | Power BI dashboard connected to Oracle |
+| `dq_report.md` | Data-quality report |
+| `insights.md` | Insights summary |
+| `screenshots/` | Verification proof images |
 
 ## Schema
 ```mermaid
@@ -41,55 +55,66 @@ erDiagram
         number genre_id FK
     }
 ```
+A movie can have several genres, so a bridge table links movies to genres. Each movie counts fully in every genre it has, which means genre totals overlap and do not add up to the overall total.
 
-## Steps
-1. `pip install pandas numpy oracledb`
-2. `python clean.py` creates `movies_clean.csv`, `genres_clean.csv`, `genre_check.csv`, `dq_report.txt`, `insights.txt`
-3. In Oracle, run the CREATE TABLE statements for `stg_movies` and `stg_genres` from `movies.sql`
-4. Edit the login in `load.py`, then `python load.py`
-5. Run the rest of `movies.sql` (dimension, fact, bridge, views, queries)
-6. Build the dashboard in Power BI (below)
+## How to Run
+1. Install the libraries: `pip install pandas numpy oracledb`
+2. Download `tmdb_5000_movies.csv` and place it in the project folder
+3. Run `python clean.py`
+4. In Oracle, run the first two CREATE TABLE statements in `movies.sql` (`stg_movies` and `stg_genres`)
+5. Set the database password for the session in PowerShell: `$env:ORA_PWD="your password"`
+6. Edit the host in `load.py` (the `dsn` value) to match your Oracle server, then run `python load.py`
+7. Run the rest of `movies.sql` to create the dimension, fact and bridge tables and the views
+8. Open `movies.pbix`. To rebuild it, use Get data > Oracle database with the server `host/XEPDB1`, and load each table with a SQL statement such as `SELECT * FROM system.fact_movie`
 
-## Test Cases and Handling
-| Case | Handling |
-|---|---|
-| Missing budget | Budget under 1000 set to null; profit left null |
-| Zero revenue | Revenue under 1000 set to null; excluded from revenue and profit |
-| Multiple genres per movie | Each movie counts fully in every genre it has (bridge table); genre totals overlap and do not add up to the overall total |
-| No genre | Kept in movies, absent from genre results |
-| Duplicate ids | First row kept |
-| No votes | Rating set to null |
+## Data Cleaning Summary
+- Budget or revenue under 1,000 is treated as missing
+- Ratings with zero votes are treated as missing
+- Profit is calculated only when both budget and revenue are valid
+- Genres are split into a separate table, one row per movie and genre
+
+Full counts and handling are in [dq_report.md](dq_report.md).
 
 ## Verification
-Open `tmdb_5000_movies.csv` in Excel and compute average vote_average and average revenue (ignoring revenue under 1000) for movies containing Action, Comedy and Drama. Compare with `genre_check.csv`, the last query in `movies.sql`, and the Power BI table. All three must match.
+Average rating and average revenue for Action, Comedy and Drama were checked in three places and matched:
+1. Manually in Excel on the raw file
+2. With an Oracle SQL query
+3. In the Power BI dashboard
 
-## Power BI
-1. Get Data > Oracle Database. Load `fact_movie`, `dim_genre`, `bridge_movie_genre` (or the views)
-2. Relationships: `fact_movie[movie_id]` to `bridge_movie_genre[movie_id]` (one to many), `dim_genre[genre_id]` to `bridge_movie_genre[genre_id]` (one to many). Set the dim_genre filter direction to Both
-3. Measures:
-```
-Total Movies = COUNTROWS(fact_movie)
-Avg Rating = AVERAGE(fact_movie[VOTE_AVERAGE])
-Total Revenue = SUM(fact_movie[REVENUE])
-Avg Profit = AVERAGE(fact_movie[PROFIT])
-```
-4. Visuals: KPI cards for the four measures, bar chart of avg rating by genre, bar chart of total revenue by genre, line chart of total revenue and avg rating by release_year, table of top 10 movies by profit (Top N filter on PROFIT)
-5. Slicers: genre, release_year
-6. Drill-down: add release_year to the line chart axis and enable drill
-7. Save as `movies.pbix`
+| Genre | Movies | Avg rating | Avg revenue |
+|---|---|---|---|
+| Action | 1,154 | 6.02 | about 174.3M |
+| Comedy | 1,722 | 5.99 | about 105.5M |
+| Drama | 2,297 | 6.45 | about 79.0M |
 
-## Acceptance Check
-- Genre rating and revenue match manual check for 3 genres
-- Multi-genre handling documented above
-- Top 10 movies by profit shown
+## Dashboard
+The dashboard has KPI cards, average rating and total revenue by genre, a yearly revenue line chart with year-to-month drill-down, a top 10 movies by profit table, and slicers for genre and release year.
 
-## Deliverables Checklist
-- Problem statement and KPIs: this file
-- Schema diagram: this file
-- Python script: `clean.py`, `load.py`
-- Oracle SQL: `movies.sql`
-- Dashboard: `movies.pbix`
-- Data-quality report: `dq_report.txt`
-- Insights summary: `insights.txt`
-- GitHub repository: push this folder (`git init`, `git add .`, `git commit`, `git push`)
-- Demo video: screen-record the dashboard for 2 to 3 minutes
+## Key Insights
+- Adventure has the highest total revenue, with Action close behind
+- Drama is rated highest among the three large genres, while Action earns far more per movie
+- A few blockbusters, led by Avatar, account for the most profit
+- Revenue has grown sharply since the 1980s
+
+Full summary in [insights.md](insights.md).
+
+## Screenshots
+Edit the file names below to match the images in the `screenshots` folder.
+
+### Excel check
+![Excel Action](screenshots/Excel_Action_Rating.png)
+![Excel Comedy](screenshots/excel_comedy_rating.png)
+![Excel Drama](screenshots/excel_drama_rating.png)
+
+### SQL check
+![SQL verification](screenshots/SQL_verification_Proof.png)
+
+### Power BI dashboard
+![Dashboard](screenshots/dashboard_full.png)
+![Action](screenshots/powerbi_oracle_action.png)
+![Comedy](screenshots/powerbi_oracle_comedy.png)
+![Drama](screenshots/powerbi_oracle_drama.png)
+
+## Notes
+- A demo video is not included.
+- The database password is read from the `ORA_PWD` environment variable and is not stored in the code.
