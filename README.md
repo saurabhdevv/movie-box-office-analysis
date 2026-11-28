@@ -25,7 +25,7 @@ TMDB 5000 Movie Dataset (Kaggle), file `tmdb_5000_movies.csv`. It is not include
 | `clean.py` | Cleans the data, splits genres, creates the cleaned CSVs, data-quality counts and genre check |
 | `load.py` | Loads the cleaned CSVs into Oracle staging tables |
 | `movies.sql` | Creates the Oracle tables, views and queries |
-| `movies.pbix` | Power BI dashboard connected to Oracle |
+| `Movies.pbix` | Power BI dashboard connected to Oracle |
 | `dq_report.md` | Data-quality report |
 | `insights.md` | Insights summary |
 | `screenshots/` | Verification proof images |
@@ -99,21 +99,31 @@ The dashboard has KPI cards, average rating and total revenue by genre, a yearly
 Full summary in [insights.md](insights.md).
 
 ## Screenshots
-Edit the file names below to match the images in the `screenshots` folder.
 
 ### Excel check
-![Excel Action](screenshots/excel_action_rating.png)
-![Excel Comedy](screenshots/excel_comedy_rating.png)
-![Excel Drama](screenshots/excel_drama_rating.png)
+![Excel Action rating](Screenshots/Excel_Action_Rating.png)
+![Excel Action revenue](Screenshots/Excel_Action_Revenue.png)
+![Excel Comedy rating](Screenshots/Excel_Comedy_Rating.png)
+![Excel Comedy revenue](Screenshots/Excel_Comedy_Revenue.png)
+![Excel Drama rating](Screenshots/Excel_Drama_Rating.png)
+![Excel Drama revenue](Screenshots/Excel_Drama_revenue.png)
+
+### Python check
+![Genre check](Screenshots/Genre_Rating_Revenue.png)
 
 ### SQL check
-![SQL verification](screenshots/sql_verification_proof.png)
+![SQL verification](Screenshots/SQL_verification_Proof.png)
 
-### Power BI dashboard
-![Dashboard](screenshots/dashboard_full.png)
-![Action](screenshots/powerbi_oracle_action.png)
-![Comedy](screenshots/powerbi_oracle_comedy.png)
-![Drama](screenshots/powerbi_oracle_drama.png)
+### Power BI dashboard (Oracle)
+![Dashboard](Screenshots/dashboard_full.png)
+![Action](Screenshots/powerbi_oracle_action.png)
+![Comedy](Screenshots/powerbi_oracle_comedy.png)
+![Drama](Screenshots/powerbi_oracle_drama.png)
+
+### Power BI dashboard (CSV version)
+![Action CSV](Screenshots/Action.png)
+![Comedy CSV](Screenshots/Comedy.png)
+![Drama CSV](Screenshots/Drama.png)
 
 ## Notes
 - A demo video is not included.
